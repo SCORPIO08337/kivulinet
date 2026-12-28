@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://kivulinet.com',
+  site: 'https://workers.dev',
   i18n: {
     defaultLocale: 'en',
     locales: ['en', 'sw'],
