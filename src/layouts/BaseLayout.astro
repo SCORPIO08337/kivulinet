@@ -1,0 +1,45 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  lang?: 'sw' | 'en';
+}
+
+const { title, description, lang = 'en' } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang} class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} | KivuliNet</title>
+    <meta name="description" content={description} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+  </head>
+  <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased">
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+      <nav class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+        <a href="/" class="text-xl font-bold tracking-tight text-emerald-400">
+          Kivuli<span class="text-white">Net</span>
+        </a>
+        <div class="flex items-center gap-6 text-sm font-medium text-slate-300">
+          <a href="/sw/kamusi" class="hover:text-emerald-400 transition">Kamusi (SW)</a>
+          <a href="/sw/miongozo" class="hover:text-emerald-400 transition">Miongozo (SW)</a>
+          <a href="/en/guides" class="hover:text-emerald-400 transition">Guides (EN)</a>
+          <a href="/tools/subnet-calculator" class="text-emerald-400 hover:underline">Subnet Calc</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-10">
+      <slot />
+    </main>
+
+    <footer class="border-t border-slate-800 py-8 text-center text-sm text-slate-500">
+      <p>&copy; {new Date().getFullYear()} KivuliNet.com — Tech & Cybersecurity Knowledge Hub.</p>
+    </footer>
+  </body>
+</html>

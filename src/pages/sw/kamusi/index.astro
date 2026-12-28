@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+const maneno = await getCollection('kamusi', ({ data }) => data.lang === 'sw');
+---
+<BaseLayout title="Kamusi ya Teknolojia" description="Kamusi ya Networking, Linux, na Cybersecurity kwa Kiswahili." lang="sw">
+  <h1 class="text-3xl font-bold text-white mb-6">Kamusi ya Teknolojia (A–Z)</h1>
+  <div class="grid gap-4">
+    {maneno.map((item) => (
+      <a href={`/sw/kamusi/${item.id.replace('sw/', '')}`} class="p-5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-500 transition block">
+        <span class="text-xs text-emerald-400 font-semibold">{item.data.category}</span>
+        <h2 class="text-xl font-bold text-white mt-1">{item.data.title}</h2>
+        <p class="text-slate-400 text-sm mt-2">{item.data.description}</p>
+      </a>
+    ))}
+  </div>
+</BaseLayout>

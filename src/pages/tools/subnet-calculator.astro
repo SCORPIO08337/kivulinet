@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout 
+  title="IPv4 Subnet Calculator" 
+  description="Free online IPv4 Subnet Calculator to find Network ID, Broadcast IP, Subnet Mask, and Usable Hosts."
+>
+  <div class="max-w-2xl mx-auto space-y-6">
+    <h1 class="text-3xl font-bold text-white">IPv4 Subnet Calculator</h1>
+    <p class="text-slate-400 text-sm">Enter an IPv4 address and CIDR prefix (e.g., 192.168.1.10 and /27) to calculate network details instantly.</p>
+
+    <div class="p-6 rounded-xl bg-slate-900 border border-slate-800 space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-slate-400 mb-1">IPv4 Address</label>
+          <input id="ipInput" type="text" value="192.168.1.10" class="w-full px-4 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white focus:border-emerald-400 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">CIDR Prefix (/1 - /32)</label>
+          <input id="cidrInput" type="number" min="1" max="32" value="27" class="w-full px-4 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white focus:border-emerald-400 outline-none" />
+        </div>
+      </div>
+      <button id="calcBtn" class="w-full py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold transition cursor-pointer">
+        Calculate Subnet
+      </button>
+    </div>
+
+    <div id="results" class="p-6 rounded-xl bg-slate-900 border border-slate-800 space-y-3 text-sm">
+      <div class="flex justify-between border-b border-slate-800 pb-2"><span class="text-slate-400">Network Address:</span><span id="netAddr" class="font-mono text-emerald-400 font-bold">192.168.1.0</span></div>
+      <div class="flex justify-between border-b border-slate-800 pb-2"><span class="text-slate-400">Broadcast Address:</span><span id="bcastAddr" class="font-mono text-white">192.168.1.31</span></div>
+      <div class="flex justify-between border-b border-slate-800 pb-2"><span class="text-slate-400">Subnet Mask:</span><span id="maskAddr" class="font-mono text-white">255.255.255.224</span></div>
+      <div class="flex justify-between border-b border-slate-800 pb-2"><span class="text-slate-400">Usable Host Range:</span><span id="hostRange" class="font-mono text-white">192.168.1.1 - 192.168.1.30</span></div>
+      <div class="flex justify-between"><span class="text-slate-400">Usable Hosts:</span><span id="usableHosts" class="font-mono text-emerald-400 font-bold">30</span></div>
+    </div>
+  </div>
+
+  <script>
+    function ipToInt(ip) {
+      return ip.split('.').reduce((acc, octet) => (acc << 8) + parseInt(octet, 10), 0) >>> 0;
+    }
+    function intToIp(int) {
+      return [(int >>> 24) & 255, (int >>> 16) & 255, (int >>> 8) & 255, int & 255].join('.');
+    }
+
+    document.getElementById('calcBtn')?.addEventListener('click', () => {
+      const ipStr = (document.getElementById('ipInput') as HTMLInputElement).value.trim();
+      const cidr = parseInt((document.getElementById('cidrInput') as HTMLInputElement).value, 10);
+      const parts = ipStr.split('.');
+      if (parts.length !== 4 || parts.some(p => isNaN(Number(p)) || Number(p) < 0 || Number(p) > 255) || isNaN(cidr) || cidr < 1 || cidr > 32) {
+        alert('Please enter a valid IPv4 address and CIDR (1-32).');
+        return;
+      }
+
+      const ipInt = ipToInt(ipStr);
+      const maskInt = cidr === 0 ? 0 : (~0 << (32 - cidr)) >>> 0;
+      const netInt = (ipInt & maskInt) >>> 0;
+      const bcastInt = (netInt | ~maskInt) >>> 0;
+      const totalHosts = Math.pow(2, 32 - cidr);
+      const usable = cidr >= 31 ? (cidr === 32 ? 1 : 2) : totalHosts - 2;
+
+      document.getElementById('netAddr')!.textContent = intToIp(netInt);
+      document.getElementById('bcastAddr')!.textContent = intToIp(bcastInt);
+      document.getElementById('maskAddr')!.textContent = intToIp(maskInt);
+      document.getElementById('usableHosts')!.textContent = usable.toString();
+      document.getElementById('hostRange')!.textContent = cidr >= 31
+        ? `${intToIp(netInt)} - ${intToIp(bcastInt)}`
+        : `${intToIp(netInt + 1)} - ${intToIp(bcastInt - 1)}`;
+    });
+  </script>
+</BaseLayout>
